@@ -6,7 +6,7 @@ import struct
 import subprocess
 import time
 import webbrowser
-from playsound import playsound
+import pygame
 import eel
 import pvporcupine
 import pyaudio
@@ -29,7 +29,13 @@ cursor=con.cursor()
 @eel.expose
 def playAssistantSound():
     music_dir="www\\assets\\start_sound.mp3"
-    playsound(music_dir)
+    pygame.mixer.init()
+    pygame.mixer.music.load(music_dir)
+    pygame.mixer.music.play()
+
+    # wait until sound finishes
+    while pygame.mixer.music.get_busy():
+        pygame.time.Clock().tick(10)
 
 
 def openCommand(query):
@@ -200,10 +206,18 @@ def whatsApp(mobile_no, message, flag, name):
 # Chat Bot
 def ChatBot(query):
     user_input = query.lower()
-    chatbot = hugchat.ChatBot(cookie_path = "engine\cookies.json")
+    chatbot = hugchat.ChatBot(cookie_path = r"engine\cookies.json")
     id = chatbot.new_conversation()
     chatbot.change_conversation(id)
     response = chatbot.chat(user_input)
     print(response)
     speak(response)
     return response
+
+# Android Automation
+
+def makeCall(Name, mobileNo):
+    mobileNo = mobileNo.replace(" ", "").replace("-","")
+    speak("Calling"+Name)
+    command = f'adb shell am start -a android.intent.action.CALL -d tel:{mobileNo}'
+    subprocess.run(command, shell=True)
